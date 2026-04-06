@@ -11,6 +11,14 @@ object VpnDefaults {
 }
 
 @Serializable
+enum class ApiAudience {
+    SYSTEM,
+    CLIENT,
+    ADMIN,
+    NODE,
+}
+
+@Serializable
 data class ErrorResponse(
     val message: String,
 )
@@ -26,6 +34,7 @@ data class ServerHealthResponse(
 
 @Serializable
 data class ApiRouteDescriptor(
+    val audience: ApiAudience,
     val method: String,
     val path: String,
     val description: String,
@@ -45,6 +54,23 @@ enum class VpnNodeStatus {
     ACTIVE,
     DRAINING,
     OFFLINE,
+}
+
+@Serializable
+enum class DevicePlatform {
+    ANDROID,
+    IOS,
+    MACOS,
+    WINDOWS,
+    LINUX,
+    UNKNOWN,
+}
+
+@Serializable
+enum class ClientDeviceStatus {
+    REGISTERED,
+    PROVISIONED,
+    REVOKED,
 }
 
 @Serializable
@@ -82,10 +108,66 @@ data class NodeCatalogResponse(
 )
 
 @Serializable
+data class ClientProfileResponse(
+    val userId: String,
+    val displayName: String,
+    val planName: String,
+    val vpnEnabled: Boolean,
+)
+
+@Serializable
+data class ClientRegionSummary(
+    val regionId: String,
+    val displayName: String,
+    val nodeCount: Int,
+    val available: Boolean,
+)
+
+@Serializable
+data class ClientRegionsResponse(
+    val regions: List<ClientRegionSummary>,
+)
+
+@Serializable
+data class ClientDeviceRegistrationRequest(
+    val userId: String,
+    val deviceName: String,
+    val platform: DevicePlatform = DevicePlatform.UNKNOWN,
+    val preferredRegion: String? = null,
+)
+
+@Serializable
+data class ClientDevice(
+    val deviceId: String,
+    val userId: String,
+    val deviceName: String,
+    val platform: DevicePlatform,
+    val status: ClientDeviceStatus,
+    val preferredRegion: String? = null,
+    val assignedPeerId: String? = null,
+    val assignedNodeId: String? = null,
+    val assignedRegion: String? = null,
+    val lastProvisionedAtIso: String? = null,
+)
+
+@Serializable
+data class ClientDevicesResponse(
+    val devices: List<ClientDevice>,
+)
+
+@Serializable
+data class ClientDeviceDeletionResponse(
+    val deviceId: String,
+    val revoked: Boolean,
+)
+
+@Serializable
 data class VpnPeerProvisionRequest(
     val userId: String,
     val deviceName: String,
     val clientPublicKey: String,
+    val devicePlatform: DevicePlatform = DevicePlatform.UNKNOWN,
+    val preferredRegion: String? = null,
     val preferredNodeId: String? = null,
     val allowedIps: List<String> = listOf("0.0.0.0/0", "::/0"),
     val dnsServers: List<String>? = null,
@@ -95,6 +177,7 @@ data class VpnPeerProvisionRequest(
 data class VpnPeerProvisionResponse(
     val peerId: String,
     val nodeId: String,
+    val regionId: String,
     val endpoint: String,
     val serverPublicKey: String,
     val clientAddress: String,
@@ -117,4 +200,27 @@ data class NodePeerSyncResponse(
     val nodeId: String,
     val interfaceName: String,
     val peers: List<NodePeerAssignment>,
+)
+
+@Serializable
+data class ClientVpnStatusResponse(
+    val userId: String,
+    val activeDevices: Int,
+    val devices: List<ClientDevice>,
+)
+
+@Serializable
+data class AdminPeerRecord(
+    val peerId: String,
+    val userId: String,
+    val deviceName: String,
+    val nodeId: String,
+    val regionId: String,
+    val clientAddress: String,
+    val endpoint: String,
+)
+
+@Serializable
+data class AdminPeerCatalogResponse(
+    val peers: List<AdminPeerRecord>,
 )

@@ -78,7 +78,7 @@ EOF
 
 NODE_ID="$(
   printf '%s' "${registration_payload}" |
-    curl -fsS -X POST "${CONTROL_PLANE_BASE_URL%/}/api/v1/nodes/register" \
+    curl -fsS -X POST "${CONTROL_PLANE_BASE_URL%/}/api/v1/node/register" \
       -H "Content-Type: application/json" \
       --data @- |
     jq -r '.id'

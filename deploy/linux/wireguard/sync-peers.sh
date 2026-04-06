@@ -21,7 +21,7 @@ cleanup() {
 }
 trap cleanup EXIT
 
-curl -fsS "${CONTROL_PLANE_BASE_URL%/}/api/v1/nodes/${NODE_ID}/sync" > "${tmp_json}"
+curl -fsS "${CONTROL_PLANE_BASE_URL%/}/api/v1/node/${NODE_ID}/sync" > "${tmp_json}"
 
 mapfile -t current_keys < <(wg show "${WG_INTERFACE}" peers)
 mapfile -t desired_keys < <(jq -r '.peers[].clientPublicKey' "${tmp_json}")

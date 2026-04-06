@@ -17,20 +17,29 @@ That keeps OS-level networking, firewall rules, and kernel integrations where th
 
 1. Start the Ktor control plane.
 2. Prepare a Linux server with `deploy/linux/wireguard/bootstrap-node.sh`.
-3. The Linux node registers itself in `/api/v1/nodes/register`.
-4. Clients request peers through `/api/v1/peers/provision`.
-5. The Linux node polls `/api/v1/nodes/{nodeId}/sync` and applies peers with `wg set`.
+3. The Linux node registers itself in `/api/v1/node/register`.
+4. Client apps discover regions in `/api/v1/client/regions` and request peers through `/api/v1/client/vpn/provision`.
+5. Admin tools inspect `/api/v1/admin/nodes` and `/api/v1/admin/peers`.
+6. The Linux node polls `/api/v1/node/{nodeId}/sync` and applies peers with `wg set`.
+
+## API groups
+
+- `system`: health and service discovery endpoints for monitoring and smoke checks.
+- `client`: app-facing endpoints for profile, regions, devices, and VPN provisioning.
+- `admin`: internal endpoints for operators and dashboards.
+- `node`: Linux WireGuard node endpoints for registration and sync.
 
 ## What is ready in this scaffold
 
 - Shared serializable contracts for nodes, peers, health, and sync.
-- In-memory control plane routes in Ktor.
+- In-memory control plane routes split by API audience in Ktor.
+- Repository interfaces with both in-memory and Postgres-backed implementations.
 - Linux bootstrap and periodic peer sync scripts.
 - A clear boundary between control plane and VPN node.
 
 ## What still needs to happen before production
 
-- Persistent storage instead of in-memory state.
+- Replace the simple schema bootstrap with proper versioned migrations.
 - Authentication and authorization for node registration and peer provisioning.
 - Device revocation and peer deletion flows.
 - Secret management, audit logs, and rate limits.

@@ -15,7 +15,9 @@ application {
 
 dependencies {
     implementation(projects.shared)
+    implementation(libs.hikariCp)
     implementation(libs.logback)
+    implementation(libs.postgresql)
     implementation(libs.ktor.serverCore)
     implementation(libs.ktor.serverContentNegotiation)
     implementation(libs.ktor.serverNetty)

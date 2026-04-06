@@ -21,13 +21,14 @@ More detail is in [docs/architecture.md](./docs/architecture.md).
 
 ## Control plane API
 
-Main endpoints:
+Main endpoint groups:
 
-- `GET /api/v1/health`
-- `GET /api/v1/nodes`
-- `POST /api/v1/nodes/register`
-- `POST /api/v1/peers/provision`
-- `GET /api/v1/nodes/{nodeId}/sync`
+- `system`: `GET /api/v1/system/info`, `GET /api/v1/system/health`
+- `client`: `GET /api/v1/client/me`, `GET /api/v1/client/regions`, `GET/POST/DELETE /api/v1/client/devices`, `POST /api/v1/client/vpn/provision`, `GET /api/v1/client/vpn/status`
+- `admin`: `GET /api/v1/admin/nodes`, `GET /api/v1/admin/peers`
+- `node`: `POST /api/v1/node/register`, `GET /api/v1/node/{nodeId}/sync`
+
+The client endpoints currently use `X-Debug-User-Id` or `?userId=` as a stand-in for real auth until the auth layer exists.
 
 Example peer provisioning request:
 
@@ -36,6 +37,8 @@ Example peer provisioning request:
   "userId": "user-42",
   "deviceName": "pixel-9",
   "clientPublicKey": "client-public-key",
+  "devicePlatform": "ANDROID",
+  "preferredRegion": "eu-central",
   "allowedIps": ["0.0.0.0/0", "::/0"]
 }
 ```
@@ -51,6 +54,33 @@ You can optionally provide:
 - `VPN_SERVICE_NAME`
 - `CONTROL_PLANE_BASE_URL`
 - `VPN_DEFAULT_DNS`
+
+By default the server uses in-memory repositories, so data disappears after restart.
+
+## Run a real local backend with Postgres
+
+1. Start Postgres:
+
+```bash
+docker compose up -d postgres
+```
+
+2. Export database env vars:
+
+```bash
+export PERSISTENCE_MODE=postgres
+export DATABASE_JDBC_URL=jdbc:postgresql://localhost:5432/vpn
+export DATABASE_USERNAME=vpn
+export DATABASE_PASSWORD=vpn
+```
+
+3. Start the server:
+
+```bash
+./gradlew :server:run
+```
+
+In `postgres` mode the server initializes the schema automatically from `server/src/main/resources/db/schema.sql`.
 
 ## Bootstrap a Linux WireGuard node
 
