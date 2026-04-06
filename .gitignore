@@ -1,19 +1,50 @@
-*.iml
+# Gradle files
+.gradle/
 .kotlin
-.gradle
+build/
 **/build/
-xcuserdata
 !src/**/build/
+
+# Local configuration file
 local.properties
-.idea
+
+# Log/OS files
+*.log
 .DS_Store
-captures
-.externalNativeBuild
-.cxx
+
+# Android Studio generated files and folders
+captures/
+.externalNativeBuild/
+.cxx/
+*.aab
+*.apk
+output-metadata.json
+
+# IntelliJ / Android Studio
+*.iml
+.idea/
+misc.xml
+deploymentTargetDropDown.xml
+render.experimental.xml
+
+# Keystore files
+*.jks
+*.keystore
+
+# Google Services
+google-services.json
+
+# Android profiling
+*.hprof
+
+# Xcode
+xcuserdata
 *.xcodeproj/*
 !*.xcodeproj/project.pbxproj
 !*.xcodeproj/xcshareddata/
 !*.xcodeproj/project.xcworkspace/
 !*.xcworkspace/contents.xcworkspacedata
 **/xcshareddata/WorkspaceSettings.xcsettings
+
+# Node
 node_modules/
