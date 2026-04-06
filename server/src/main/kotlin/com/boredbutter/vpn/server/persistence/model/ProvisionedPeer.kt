@@ -1,4 +1,4 @@
-package com.boredbutter.vpn.controlplane
+package com.boredbutter.vpn.server.persistence.model
 
 data class ProvisionedPeer(
     val peerId: String,

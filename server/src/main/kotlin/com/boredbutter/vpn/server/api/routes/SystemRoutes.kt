@@ -1,4 +1,6 @@
-package com.boredbutter.vpn.controlplane
+package com.boredbutter.vpn.server.api.routes
+
+import com.boredbutter.vpn.server.service.contracts.SystemQueryService
 
 import io.ktor.server.response.*
 import io.ktor.server.routing.*

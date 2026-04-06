@@ -1,6 +1,7 @@
-package com.boredbutter.vpn.controlplane
+package com.boredbutter.vpn.server.config
 
 import com.boredbutter.vpn.SERVER_PORT
+import com.boredbutter.vpn.controlplane.VpnDefaults
 
 enum class PersistenceMode {
     IN_MEMORY,

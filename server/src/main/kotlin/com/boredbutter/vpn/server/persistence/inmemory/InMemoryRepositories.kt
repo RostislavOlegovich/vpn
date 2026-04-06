@@ -1,4 +1,12 @@
-package com.boredbutter.vpn.controlplane
+package com.boredbutter.vpn.server.persistence.inmemory
+
+import com.boredbutter.vpn.controlplane.ClientDevice
+import com.boredbutter.vpn.controlplane.VpnNode
+import com.boredbutter.vpn.server.persistence.model.ProvisionedPeer
+import com.boredbutter.vpn.server.persistence.repository.DeviceRepository
+import com.boredbutter.vpn.server.persistence.repository.NodeRepository
+import com.boredbutter.vpn.server.persistence.repository.PeerRepository
+import com.boredbutter.vpn.server.support.slugify
 
 class InMemoryNodeRepository : NodeRepository {
     private val nodes = linkedMapOf<String, VpnNode>()

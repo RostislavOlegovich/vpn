@@ -1,4 +1,8 @@
-package com.boredbutter.vpn.controlplane
+package com.boredbutter.vpn.server.api.routes
+
+import com.boredbutter.vpn.controlplane.VpnNodeRegistrationRequest
+import com.boredbutter.vpn.server.service.contracts.NodeRegistrationService
+import com.boredbutter.vpn.server.service.contracts.NodeSyncService
 
 import io.ktor.http.*
 import io.ktor.server.request.*

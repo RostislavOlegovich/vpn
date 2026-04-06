@@ -1,4 +1,7 @@
-package com.boredbutter.vpn.controlplane
+package com.boredbutter.vpn.server.support
+
+import com.boredbutter.vpn.controlplane.VpnDefaults
+import com.boredbutter.vpn.controlplane.VpnNode
 
 fun requireText(value: String, fieldName: String): String =
     value.trim().takeIf(String::isNotEmpty)

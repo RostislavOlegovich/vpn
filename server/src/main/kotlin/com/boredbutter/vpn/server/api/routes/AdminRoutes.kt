@@ -1,4 +1,7 @@
-package com.boredbutter.vpn.controlplane
+package com.boredbutter.vpn.server.api.routes
+
+import com.boredbutter.vpn.server.service.contracts.AdminNodeQueryService
+import com.boredbutter.vpn.server.service.contracts.AdminPeerQueryService
 
 import io.ktor.server.response.*
 import io.ktor.server.routing.*

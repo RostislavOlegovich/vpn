@@ -1,4 +1,9 @@
-package com.boredbutter.vpn.controlplane
+package com.boredbutter.vpn.server.persistence.repository
+
+import com.boredbutter.vpn.controlplane.ClientDevice
+import com.boredbutter.vpn.controlplane.VpnNode
+import com.boredbutter.vpn.controlplane.VpnNodeStatus
+import com.boredbutter.vpn.server.persistence.model.ProvisionedPeer
 
 interface NodeRepository {
     fun count(): Int

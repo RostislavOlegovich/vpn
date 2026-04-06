@@ -1,4 +1,21 @@
-package com.boredbutter.vpn.controlplane
+package com.boredbutter.vpn.server.service.contracts
+
+import com.boredbutter.vpn.controlplane.AdminPeerCatalogResponse
+import com.boredbutter.vpn.controlplane.ClientDevice
+import com.boredbutter.vpn.controlplane.ClientDeviceDeletionResponse
+import com.boredbutter.vpn.controlplane.ClientDeviceRegistrationRequest
+import com.boredbutter.vpn.controlplane.ClientDevicesResponse
+import com.boredbutter.vpn.controlplane.ClientProfileResponse
+import com.boredbutter.vpn.controlplane.ClientRegionsResponse
+import com.boredbutter.vpn.controlplane.ClientVpnStatusResponse
+import com.boredbutter.vpn.controlplane.ControlPlaneOverviewResponse
+import com.boredbutter.vpn.controlplane.NodeCatalogResponse
+import com.boredbutter.vpn.controlplane.NodePeerSyncResponse
+import com.boredbutter.vpn.controlplane.ServerHealthResponse
+import com.boredbutter.vpn.controlplane.VpnNode
+import com.boredbutter.vpn.controlplane.VpnNodeRegistrationRequest
+import com.boredbutter.vpn.controlplane.VpnPeerProvisionRequest
+import com.boredbutter.vpn.controlplane.VpnPeerProvisionResponse
 
 interface SystemQueryService {
     fun overview(): ControlPlaneOverviewResponse

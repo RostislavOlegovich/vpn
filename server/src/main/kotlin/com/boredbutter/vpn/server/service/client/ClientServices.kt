@@ -1,4 +1,33 @@
-package com.boredbutter.vpn.controlplane
+package com.boredbutter.vpn.server.service.client
+
+import com.boredbutter.vpn.controlplane.ClientDevice
+import com.boredbutter.vpn.controlplane.ClientDeviceDeletionResponse
+import com.boredbutter.vpn.controlplane.ClientDeviceRegistrationRequest
+import com.boredbutter.vpn.controlplane.ClientDevicesResponse
+import com.boredbutter.vpn.controlplane.ClientDeviceStatus
+import com.boredbutter.vpn.controlplane.ClientProfileResponse
+import com.boredbutter.vpn.controlplane.ClientRegionSummary
+import com.boredbutter.vpn.controlplane.ClientRegionsResponse
+import com.boredbutter.vpn.controlplane.ClientVpnStatusResponse
+import com.boredbutter.vpn.controlplane.DevicePlatform
+import com.boredbutter.vpn.controlplane.VpnNode
+import com.boredbutter.vpn.controlplane.VpnNodeStatus
+import com.boredbutter.vpn.controlplane.VpnPeerProvisionRequest
+import com.boredbutter.vpn.controlplane.VpnPeerProvisionResponse
+import com.boredbutter.vpn.server.persistence.model.ProvisionedPeer
+import com.boredbutter.vpn.server.persistence.repository.DeviceRepository
+import com.boredbutter.vpn.server.persistence.repository.NodeRepository
+import com.boredbutter.vpn.server.persistence.repository.PeerRepository
+import com.boredbutter.vpn.server.service.contracts.ClientDeviceService
+import com.boredbutter.vpn.server.service.contracts.ClientProfileService
+import com.boredbutter.vpn.server.service.contracts.ClientRegionService
+import com.boredbutter.vpn.server.service.contracts.ClientVpnProvisioningService
+import com.boredbutter.vpn.server.support.allocateClientAddress
+import com.boredbutter.vpn.server.support.buildClientConfigTemplate
+import com.boredbutter.vpn.server.support.normalizeAllowedIps
+import com.boredbutter.vpn.server.support.normalizeDnsServers
+import com.boredbutter.vpn.server.support.requireText
+import com.boredbutter.vpn.server.support.titleize
 
 class ClientProfileServiceImpl : ClientProfileService {
     override fun currentUser(userId: String): ClientProfileResponse {

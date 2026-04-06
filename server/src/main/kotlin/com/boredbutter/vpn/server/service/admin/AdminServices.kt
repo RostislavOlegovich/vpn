@@ -1,4 +1,14 @@
-package com.boredbutter.vpn.controlplane
+package com.boredbutter.vpn.server.service.admin
+
+import com.boredbutter.vpn.controlplane.AdminPeerCatalogResponse
+import com.boredbutter.vpn.controlplane.AdminPeerRecord
+import com.boredbutter.vpn.controlplane.NodeCatalogResponse
+import com.boredbutter.vpn.controlplane.VpnNode
+import com.boredbutter.vpn.server.persistence.repository.NodeRepository
+import com.boredbutter.vpn.server.persistence.repository.PeerRepository
+import com.boredbutter.vpn.server.service.contracts.AdminNodeQueryService
+import com.boredbutter.vpn.server.service.contracts.AdminPeerQueryService
+import com.boredbutter.vpn.server.support.withAllocatedPeers
 
 class AdminNodeQueryServiceImpl(
     private val nodeRepository: NodeRepository,

@@ -1,5 +1,11 @@
-package com.boredbutter.vpn.controlplane
+package com.boredbutter.vpn.server.service.client
 
+import com.boredbutter.vpn.controlplane.ClientDevice
+import com.boredbutter.vpn.controlplane.ClientDeviceStatus
+import com.boredbutter.vpn.controlplane.DevicePlatform
+import com.boredbutter.vpn.controlplane.VpnNode
+import com.boredbutter.vpn.server.persistence.model.ProvisionedPeer
+import com.boredbutter.vpn.server.persistence.repository.DeviceRepository
 import java.time.Instant
 
 class ClientDeviceRegistry(

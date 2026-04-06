@@ -1,4 +1,11 @@
-package com.boredbutter.vpn.controlplane
+package com.boredbutter.vpn.server.api.routes
+
+import com.boredbutter.vpn.controlplane.ClientDeviceRegistrationRequest
+import com.boredbutter.vpn.controlplane.VpnPeerProvisionRequest
+import com.boredbutter.vpn.server.service.contracts.ClientDeviceService
+import com.boredbutter.vpn.server.service.contracts.ClientProfileService
+import com.boredbutter.vpn.server.service.contracts.ClientRegionService
+import com.boredbutter.vpn.server.service.contracts.ClientVpnProvisioningService
 
 import io.ktor.http.*
 import io.ktor.server.application.*

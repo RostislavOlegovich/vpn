@@ -1,4 +1,20 @@
-package com.boredbutter.vpn.controlplane
+package com.boredbutter.vpn.server.service.node
+
+import com.boredbutter.vpn.controlplane.NodePeerAssignment
+import com.boredbutter.vpn.controlplane.NodePeerSyncResponse
+import com.boredbutter.vpn.controlplane.VpnNode
+import com.boredbutter.vpn.controlplane.VpnNodeRegistrationRequest
+import com.boredbutter.vpn.controlplane.VpnNodeStatus
+import com.boredbutter.vpn.server.config.ControlPlaneConfig
+import com.boredbutter.vpn.server.persistence.model.ProvisionedPeer
+import com.boredbutter.vpn.server.persistence.repository.NodeRepository
+import com.boredbutter.vpn.server.persistence.repository.PeerRepository
+import com.boredbutter.vpn.server.service.contracts.NodeRegistrationService
+import com.boredbutter.vpn.server.service.contracts.NodeSyncService
+import com.boredbutter.vpn.server.support.normalizeDnsServers
+import com.boredbutter.vpn.server.support.requireText
+import com.boredbutter.vpn.server.support.validateCidr
+import com.boredbutter.vpn.server.support.withAllocatedPeers
 
 class NodeRegistrationServiceImpl(
     private val config: ControlPlaneConfig,
