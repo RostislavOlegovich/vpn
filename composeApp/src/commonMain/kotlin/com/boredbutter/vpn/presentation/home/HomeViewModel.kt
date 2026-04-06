@@ -1,0 +1,171 @@
+package com.boredbutter.vpn.presentation.home
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.boredbutter.vpn.data.local.settings.AppSettingsLocalDataSource
+import com.boredbutter.vpn.domain.AppSettings
+import com.boredbutter.vpn.domain.DashboardData
+import com.boredbutter.vpn.domain.ProvisionedConfig
+import com.boredbutter.vpn.domain.VpnRepository
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+
+data class HomeUiState(
+    val settings: AppSettings? = null,
+    val dashboard: DashboardData? = null,
+    val provisionedConfig: ProvisionedConfig? = null,
+    val isLoading: Boolean = false,
+    val isRegistering: Boolean = false,
+    val isProvisioning: Boolean = false,
+    val actionDeviceId: String? = null,
+    val message: String? = null,
+    val errorMessage: String? = null,
+)
+
+class HomeViewModel(
+    private val repository: VpnRepository,
+    private val settingsLocalDataSource: AppSettingsLocalDataSource,
+) : ViewModel() {
+    private val _state = MutableStateFlow(HomeUiState())
+    val state: StateFlow<HomeUiState> = _state.asStateFlow()
+
+    init {
+        observeSettings()
+        refresh()
+    }
+
+    fun refresh() {
+        _state.update { current ->
+            current.copy(isLoading = true, errorMessage = null, message = null)
+        }
+        viewModelScope.launch {
+            runCatching {
+                val settings = settingsLocalDataSource.getSettings()
+                repository.loadDashboard(settings)
+            }.onSuccess { dashboard ->
+                val settings = settingsLocalDataSource.getSettings()
+                if (settings.preferredRegionId.isBlank()) {
+                    dashboard.regions.firstOrNull()?.id?.let { firstRegion ->
+                        settingsLocalDataSource.update { current ->
+                            current.copy(preferredRegionId = firstRegion)
+                        }
+                    }
+                }
+                _state.update { current ->
+                    current.copy(
+                        dashboard = dashboard,
+                        isLoading = false,
+                        errorMessage = null,
+                    )
+                }
+            }.onFailure { error ->
+                _state.update { current ->
+                    current.copy(
+                        isLoading = false,
+                        errorMessage = error.message ?: "Unable to load control plane data.",
+                    )
+                }
+            }
+        }
+    }
+
+    fun registerDevice() {
+        _state.update { current ->
+            current.copy(isRegistering = true, errorMessage = null, message = null)
+        }
+        viewModelScope.launch {
+            runCatching {
+                val settings = settingsLocalDataSource.getSettings()
+                repository.registerDevice(settings)
+                repository.loadDashboard(settingsLocalDataSource.getSettings())
+            }.onSuccess { dashboard ->
+                _state.update { current ->
+                    current.copy(
+                        dashboard = dashboard,
+                        isRegistering = false,
+                        message = "Device registered.",
+                    )
+                }
+            }.onFailure { error ->
+                _state.update { current ->
+                    current.copy(
+                        isRegistering = false,
+                        errorMessage = error.message ?: "Device registration failed.",
+                    )
+                }
+            }
+        }
+    }
+
+    fun provisionConfig() {
+        _state.update { current ->
+            current.copy(isProvisioning = true, errorMessage = null, message = null)
+        }
+        viewModelScope.launch {
+            runCatching {
+                val settings = settingsLocalDataSource.getSettings()
+                val config = repository.provision(settings)
+                val dashboard = repository.loadDashboard(settingsLocalDataSource.getSettings())
+                config to dashboard
+            }.onSuccess { (config, dashboard) ->
+                _state.update { current ->
+                    current.copy(
+                        dashboard = dashboard,
+                        provisionedConfig = config,
+                        isProvisioning = false,
+                        message = "WireGuard config is ready.",
+                    )
+                }
+            }.onFailure { error ->
+                _state.update { current ->
+                    current.copy(
+                        isProvisioning = false,
+                        errorMessage = error.message ?: "Provisioning failed.",
+                    )
+                }
+            }
+        }
+    }
+
+    fun revokeDevice(deviceId: String) {
+        _state.update { current ->
+            current.copy(actionDeviceId = deviceId, errorMessage = null, message = null)
+        }
+        viewModelScope.launch {
+            runCatching {
+                val settings = settingsLocalDataSource.getSettings()
+                repository.revokeDevice(settings, deviceId)
+                repository.loadDashboard(settingsLocalDataSource.getSettings())
+            }.onSuccess { dashboard ->
+                _state.update { current ->
+                    current.copy(
+                        dashboard = dashboard,
+                        actionDeviceId = null,
+                        message = "Device revoked.",
+                    )
+                }
+            }.onFailure { error ->
+                _state.update { current ->
+                    current.copy(
+                        actionDeviceId = null,
+                        errorMessage = error.message ?: "Unable to revoke device.",
+                    )
+                }
+            }
+        }
+    }
+
+    private fun observeSettings() {
+        viewModelScope.launch {
+            settingsLocalDataSource.settingsFlow.collectLatest { settings ->
+                _state.update { current ->
+                    current.copy(settings = settings)
+                }
+            }
+        }
+    }
+}
