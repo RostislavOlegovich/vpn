@@ -1,54 +1,86 @@
-This is a Kotlin Multiplatform project targeting Android, iOS, Server.
+# VPN
 
-* [/composeApp](./composeApp/src) is for code that will be shared across your Compose Multiplatform applications.
-  It contains several subfolders:
-  - [commonMain](./composeApp/src/commonMain/kotlin) is for code that’s common for all targets.
-  - Other folders are for Kotlin code that will be compiled for only the platform indicated in the folder name.
-    For example, if you want to use Apple’s CoreCrypto for the iOS part of your Kotlin app,
-    the [iosMain](./composeApp/src/iosMain/kotlin) folder would be the right place for such calls.
-    Similarly, if you want to edit the Desktop (JVM) specific part, the [jvmMain](./composeApp/src/jvmMain/kotlin)
-    folder is the appropriate location.
+Kotlin Multiplatform project with three main layers:
 
-* [/iosApp](./iosApp/iosApp) contains iOS applications. Even if you’re sharing your UI with Compose Multiplatform,
-  you need this entry point for your iOS app. This is also where you should add SwiftUI code for your project.
+- `composeApp`: Android / shared Compose client UI
+- `iosApp`: iOS entry point
+- `shared`: common contracts and models
+- `server`: Ktor control plane for VPN orchestration
+- `deploy/linux/wireguard`: Linux node bootstrap and sync scripts
 
-* [/server](./server/src/main/kotlin) is for the Ktor server application.
+## Recommended architecture
 
-* [/shared](./shared/src) is for the code that will be shared between all targets in the project.
-  The most important subfolder is [commonMain](./shared/src/commonMain/kotlin). If preferred, you
-  can add code to the platform-specific folders here too.
+This repository now follows a practical VPN split:
 
-### Build and Run Android Application
+- Ktor server acts as the control plane.
+- Linux hosts run the actual WireGuard tunnel.
+- Client apps ask the control plane for peer configuration.
+- Linux nodes periodically sync desired peers from the control plane.
 
-To build and run the development version of the Android app, use the run configuration from the run widget
-in your IDE’s toolbar or build it directly from the terminal:
-- on macOS/Linux
-  ```shell
-  ./gradlew :composeApp:assembleDebug
-  ```
-- on Windows
-  ```shell
-  .\gradlew.bat :composeApp:assembleDebug
-  ```
+More detail is in [docs/architecture.md](./docs/architecture.md).
 
-### Build and Run Server
+## Control plane API
 
-To build and run the development version of the server, use the run configuration from the run widget
-in your IDE’s toolbar or run it directly from the terminal:
-- on macOS/Linux
-  ```shell
-  ./gradlew :server:run
-  ```
-- on Windows
-  ```shell
-  .\gradlew.bat :server:run
-  ```
+Main endpoints:
 
-### Build and Run iOS Application
+- `GET /api/v1/health`
+- `GET /api/v1/nodes`
+- `POST /api/v1/nodes/register`
+- `POST /api/v1/peers/provision`
+- `GET /api/v1/nodes/{nodeId}/sync`
 
-To build and run the development version of the iOS app, use the run configuration from the run widget
-in your IDE’s toolbar or open the [/iosApp](./iosApp) directory in Xcode and run it from there.
+Example peer provisioning request:
 
----
+```json
+{
+  "userId": "user-42",
+  "deviceName": "pixel-9",
+  "clientPublicKey": "client-public-key",
+  "allowedIps": ["0.0.0.0/0", "::/0"]
+}
+```
 
-Learn more about [Kotlin Multiplatform](https://www.jetbrains.com/help/kotlin-multiplatform-dev/get-started.html)…
+## Run the server
+
+```bash
+./gradlew :server:run
+```
+
+You can optionally provide:
+
+- `VPN_SERVICE_NAME`
+- `CONTROL_PLANE_BASE_URL`
+- `VPN_DEFAULT_DNS`
+
+## Bootstrap a Linux WireGuard node
+
+1. Copy the `deploy/linux/wireguard` folder to a Debian/Ubuntu host.
+2. Fill `node.env.example` with real values.
+3. Load the environment and run the bootstrap script as root.
+
+```bash
+set -a
+source node.env.example
+set +a
+sudo ./bootstrap-node.sh
+```
+
+The bootstrap script:
+
+- installs WireGuard, `curl`, `jq`, and `iptables`
+- generates server keys
+- creates `/etc/wireguard/wg0.conf`
+- registers the node in the control plane
+- installs a systemd timer that runs `sync-peers.sh`
+
+## Build clients
+
+### Android
+
+```bash
+./gradlew :composeApp:assembleDebug
+```
+
+### iOS
+
+Open `iosApp` in Xcode and run the app from there.

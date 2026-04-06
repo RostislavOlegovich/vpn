@@ -17,7 +17,11 @@ dependencies {
     implementation(projects.shared)
     implementation(libs.logback)
     implementation(libs.ktor.serverCore)
+    implementation(libs.ktor.serverContentNegotiation)
     implementation(libs.ktor.serverNetty)
+    implementation(libs.ktor.serverStatusPages)
+    implementation(libs.ktor.serializationKotlinxJson)
+    implementation(libs.kotlinxSerializationJson)
     testImplementation(libs.ktor.serverTestHost)
     testImplementation(libs.kotlin.testJunit)
 }
