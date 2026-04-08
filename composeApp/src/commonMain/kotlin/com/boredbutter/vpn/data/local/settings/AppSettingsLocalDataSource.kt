@@ -33,14 +33,12 @@ class AppSettingsLocalDataSourceImpl(
         flowSettings.getStringFlow(KEY_BASE_URL, defaults.baseUrl),
         flowSettings.getStringFlow(KEY_USER_ID, defaults.userId),
         flowSettings.getStringFlow(KEY_DEVICE_NAME, defaults.deviceName),
-        flowSettings.getStringFlow(KEY_CLIENT_PUBLIC_KEY, defaults.clientPublicKey),
         flowSettings.getStringFlow(KEY_PREFERRED_REGION_ID, defaults.preferredRegionId),
-    ) { baseUrl, userId, deviceName, clientPublicKey, preferredRegionId ->
+    ) { baseUrl, userId, deviceName, preferredRegionId ->
         defaults.copy(
             baseUrl = baseUrl,
             userId = userId,
             deviceName = deviceName,
-            clientPublicKey = clientPublicKey,
             preferredRegionId = preferredRegionId,
         )
     }.distinctUntilChanged()
@@ -49,7 +47,6 @@ class AppSettingsLocalDataSourceImpl(
         writeMissing(KEY_BASE_URL, defaults.baseUrl)
         writeMissing(KEY_USER_ID, defaults.userId)
         writeMissing(KEY_DEVICE_NAME, defaults.deviceName)
-        writeMissing(KEY_CLIENT_PUBLIC_KEY, defaults.clientPublicKey)
         writeMissing(KEY_PREFERRED_REGION_ID, defaults.preferredRegionId)
         return getSettings()
     }
@@ -59,7 +56,6 @@ class AppSettingsLocalDataSourceImpl(
             baseUrl = flowSettings.getString(KEY_BASE_URL, defaults.baseUrl),
             userId = flowSettings.getString(KEY_USER_ID, defaults.userId),
             deviceName = flowSettings.getString(KEY_DEVICE_NAME, defaults.deviceName),
-            clientPublicKey = flowSettings.getString(KEY_CLIENT_PUBLIC_KEY, defaults.clientPublicKey),
             preferredRegionId = flowSettings.getString(KEY_PREFERRED_REGION_ID, defaults.preferredRegionId),
         )
 
@@ -76,7 +72,6 @@ class AppSettingsLocalDataSourceImpl(
         flowSettings.putString(KEY_BASE_URL, settings.baseUrl)
         flowSettings.putString(KEY_USER_ID, settings.userId)
         flowSettings.putString(KEY_DEVICE_NAME, settings.deviceName)
-        flowSettings.putString(KEY_CLIENT_PUBLIC_KEY, settings.clientPublicKey)
         flowSettings.putString(KEY_PREFERRED_REGION_ID, settings.preferredRegionId)
     }
 
@@ -90,7 +85,6 @@ class AppSettingsLocalDataSourceImpl(
         const val KEY_BASE_URL = "app_settings.base_url"
         const val KEY_USER_ID = "app_settings.user_id"
         const val KEY_DEVICE_NAME = "app_settings.device_name"
-        const val KEY_CLIENT_PUBLIC_KEY = "app_settings.client_public_key"
         const val KEY_PREFERRED_REGION_ID = "app_settings.preferred_region_id"
     }
 }
@@ -100,7 +94,6 @@ private fun AppPlatformDefaults.toDefaultSettings(): AppSettings =
         baseUrl = defaultBaseUrl,
         userId = "user-42",
         deviceName = defaultDeviceName,
-        clientPublicKey = "replace-with-wireguard-public-key",
         preferredRegionId = "",
         devicePlatform = devicePlatform,
         platformLabel = platformLabel,

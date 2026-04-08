@@ -345,6 +345,7 @@ private fun DeviceItem(
 private fun ProvisioningCard(
     config: ProvisionedConfig,
 ) {
+    val viewModel = koinViewModel<HomeViewModel>()
     Card {
         Column(
             modifier = Modifier.padding(16.dp),
@@ -362,11 +363,27 @@ private fun ProvisioningCard(
             InfoLine(label = "Keepalive", value = "${config.keepaliveSeconds}s")
             InfoLine(label = "DNS", value = config.dnsServers.joinToString())
             InfoLine(label = "Allowed IPs", value = config.allowedIps.joinToString())
+            InfoLine(label = "Client public key", value = config.clientPublicKey)
 
             Text(
                 text = "Generated client config",
                 style = MaterialTheme.typography.titleMedium,
             )
+            Text(
+                text = "Export a .conf file to WireGuard or Files. Copy is still available for inspection and debugging.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Button(onClick = viewModel::exportProvisionedConfig) {
+                    Text("Export .conf")
+                }
+                OutlinedButton(onClick = viewModel::copyProvisionedConfig) {
+                    Text("Copy config")
+                }
+            }
             SelectionContainer {
                 Box(
                     modifier = Modifier

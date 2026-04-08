@@ -3,6 +3,7 @@ package com.boredbutter.vpn.presentation.settings
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.boredbutter.vpn.data.local.settings.AppSettingsLocalDataSource
+import com.boredbutter.vpn.data.local.wireguard.WireGuardKeyStore
 import com.boredbutter.vpn.domain.AppSettings
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -13,11 +14,13 @@ import kotlinx.coroutines.launch
 
 data class SettingsUiState(
     val settings: AppSettings? = null,
+    val clientPublicKey: String = "",
     val message: String? = null,
 )
 
 class SettingsViewModel(
     private val settingsLocalDataSource: AppSettingsLocalDataSource,
+    private val wireGuardKeyStore: WireGuardKeyStore,
 ) : ViewModel() {
     private val _state = MutableStateFlow(SettingsUiState())
     val state: StateFlow<SettingsUiState> = _state.asStateFlow()
@@ -30,6 +33,7 @@ class SettingsViewModel(
                 }
             }
         }
+        loadKeyPair()
     }
 
     fun updateBaseUrl(value: String) {
@@ -59,15 +63,6 @@ class SettingsViewModel(
         clearMessage()
     }
 
-    fun updateClientPublicKey(value: String) {
-        viewModelScope.launch {
-            settingsLocalDataSource.update { current ->
-                current.copy(clientPublicKey = value)
-            }
-        }
-        clearMessage()
-    }
-
     fun updatePreferredRegion(value: String) {
         viewModelScope.launch {
             settingsLocalDataSource.update { current ->
@@ -82,6 +77,27 @@ class SettingsViewModel(
             settingsLocalDataSource.resetDefaults()
             _state.update { current ->
                 current.copy(message = "Platform defaults restored.")
+            }
+        }
+    }
+
+    fun regenerateKeyPair() {
+        viewModelScope.launch {
+            val keyPair = wireGuardKeyStore.regenerateKeyPair()
+            _state.update { current ->
+                current.copy(
+                    clientPublicKey = keyPair.publicKeyBase64,
+                    message = "New WireGuard keypair generated. Re-provision this device to apply it.",
+                )
+            }
+        }
+    }
+
+    private fun loadKeyPair() {
+        viewModelScope.launch {
+            val keyPair = wireGuardKeyStore.getOrCreateKeyPair()
+            _state.update { current ->
+                current.copy(clientPublicKey = keyPair.publicKeyBase64)
             }
         }
     }

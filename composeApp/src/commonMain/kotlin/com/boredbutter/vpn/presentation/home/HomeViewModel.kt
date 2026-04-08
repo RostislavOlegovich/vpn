@@ -7,6 +7,7 @@ import com.boredbutter.vpn.domain.AppSettings
 import com.boredbutter.vpn.domain.DashboardData
 import com.boredbutter.vpn.domain.ProvisionedConfig
 import com.boredbutter.vpn.domain.VpnRepository
+import com.boredbutter.vpn.platform.WireGuardConfigExporter
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -29,6 +30,7 @@ data class HomeUiState(
 class HomeViewModel(
     private val repository: VpnRepository,
     private val settingsLocalDataSource: AppSettingsLocalDataSource,
+    private val wireGuardConfigExporter: WireGuardConfigExporter,
 ) : ViewModel() {
     private val _state = MutableStateFlow(HomeUiState())
     val state: StateFlow<HomeUiState> = _state.asStateFlow()
@@ -155,6 +157,44 @@ class HomeViewModel(
                         errorMessage = error.message ?: "Unable to revoke device.",
                     )
                 }
+            }
+        }
+    }
+
+    fun copyProvisionedConfig() {
+        val config = state.value.provisionedConfig ?: return
+        wireGuardConfigExporter.copyConfig(
+            label = "wireguard-${config.regionId}",
+            configText = config.clientConfigTemplate,
+        )
+        _state.update { current ->
+            current.copy(
+                message = "Config copied to the clipboard for inspection or manual use.",
+                errorMessage = null,
+            )
+        }
+    }
+
+    fun exportProvisionedConfig() {
+        val config = state.value.provisionedConfig ?: return
+        runCatching {
+            wireGuardConfigExporter.exportConfig(
+                label = "wireguard-${config.regionId}",
+                configText = config.clientConfigTemplate,
+            )
+        }.onSuccess { message ->
+            _state.update { current ->
+                current.copy(
+                    message = message,
+                    errorMessage = null,
+                )
+            }
+        }.onFailure { error ->
+            _state.update { current ->
+                current.copy(
+                    message = null,
+                    errorMessage = error.message ?: "Unable to export the WireGuard config.",
+                )
             }
         }
     }

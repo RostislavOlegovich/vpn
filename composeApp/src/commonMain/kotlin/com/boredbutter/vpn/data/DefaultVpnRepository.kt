@@ -7,6 +7,7 @@ import com.boredbutter.vpn.controlplane.ClientRegionSummary
 import com.boredbutter.vpn.controlplane.ClientVpnStatusResponse
 import com.boredbutter.vpn.controlplane.VpnPeerProvisionRequest
 import com.boredbutter.vpn.controlplane.VpnPeerProvisionResponse
+import com.boredbutter.vpn.data.local.wireguard.WireGuardKeyStore
 import com.boredbutter.vpn.domain.AppSettings
 import com.boredbutter.vpn.domain.DashboardData
 import com.boredbutter.vpn.domain.ProvisionedConfig
@@ -20,6 +21,7 @@ import kotlinx.coroutines.coroutineScope
 
 class DefaultVpnRepository(
     private val remoteDataSource: ControlPlaneRemoteDataSource,
+    private val wireGuardKeyStore: WireGuardKeyStore,
 ) : VpnRepository {
     override suspend fun loadDashboard(session: AppSettings): DashboardData = coroutineScope {
         val userId = session.requireUserId()
@@ -54,15 +56,19 @@ class DefaultVpnRepository(
         ).toDomain()
 
     override suspend fun provision(session: AppSettings): ProvisionedConfig =
-        remoteDataSource.provision(
-            request = VpnPeerProvisionRequest(
-                userId = session.requireUserId(),
-                deviceName = session.requireDeviceName(),
-                clientPublicKey = session.requirePublicKey(),
-                devicePlatform = session.devicePlatform,
-                preferredRegion = session.preferredRegionOrNull(),
-            ),
-        ).toDomain()
+        wireGuardKeyStore.getOrCreateKeyPair().let { keyPair ->
+            remoteDataSource.provision(
+                request = VpnPeerProvisionRequest(
+                    userId = session.requireUserId(),
+                    deviceName = session.requireDeviceName(),
+                    clientPublicKey = keyPair.publicKeyBase64,
+                    devicePlatform = session.devicePlatform,
+                    preferredRegion = session.preferredRegionOrNull(),
+                ),
+            ).toDomain(
+                keyPair = keyPair,
+            )
+        }
 
     override suspend fun revokeDevice(session: AppSettings, deviceId: String) {
         remoteDataSource.revokeDevice(
@@ -77,9 +83,6 @@ private fun AppSettings.requireUserId(): String =
 
 private fun AppSettings.requireDeviceName(): String =
     normalizedDeviceName().ifBlank { throw ApiException("Device name is required") }
-
-private fun AppSettings.requirePublicKey(): String =
-    normalizedPublicKey().ifBlank { throw ApiException("WireGuard public key is required") }
 
 private fun ClientProfileResponse.toDomain(): UserProfile =
     UserProfile(
@@ -117,7 +120,9 @@ private fun ClientDevice.toDomain(): VpnDevice =
         lastProvisionedAtIso = lastProvisionedAtIso,
     )
 
-private fun VpnPeerProvisionResponse.toDomain(): ProvisionedConfig =
+private fun VpnPeerProvisionResponse.toDomain(
+    keyPair: com.boredbutter.vpn.data.local.wireguard.WireGuardKeyPair,
+): ProvisionedConfig =
     ProvisionedConfig(
         peerId = peerId,
         nodeId = nodeId,
@@ -128,5 +133,9 @@ private fun VpnPeerProvisionResponse.toDomain(): ProvisionedConfig =
         dnsServers = dnsServers,
         allowedIps = allowedIps,
         keepaliveSeconds = persistentKeepaliveSeconds,
-        clientConfigTemplate = clientConfigTemplate,
+        clientConfigTemplate = clientConfigTemplate.replace(
+            oldValue = "<generate-on-device>",
+            newValue = keyPair.privateKeyBase64,
+        ),
+        clientPublicKey = keyPair.publicKeyBase64,
     )

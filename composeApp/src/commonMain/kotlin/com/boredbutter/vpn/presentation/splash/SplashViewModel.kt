@@ -3,6 +3,7 @@ package com.boredbutter.vpn.presentation.splash
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.boredbutter.vpn.data.local.settings.AppSettingsLocalDataSource
+import com.boredbutter.vpn.data.local.wireguard.WireGuardKeyStore
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -16,6 +17,7 @@ data class SplashUiState(
 
 class SplashViewModel(
     private val settingsLocalDataSource: AppSettingsLocalDataSource,
+    private val wireGuardKeyStore: WireGuardKeyStore,
 ) : ViewModel() {
     private val _state = MutableStateFlow(SplashUiState())
     val state: StateFlow<SplashUiState> = _state.asStateFlow()
@@ -29,6 +31,7 @@ class SplashViewModel(
         viewModelScope.launch {
             runCatching {
                 settingsLocalDataSource.initializeDefaults()
+                wireGuardKeyStore.getOrCreateKeyPair()
             }.onSuccess {
                 _state.value = SplashUiState(
                     isLoading = false,

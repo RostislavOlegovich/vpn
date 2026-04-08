@@ -1,6 +1,8 @@
 package com.boredbutter.vpn.di
 
 import com.boredbutter.vpn.data.local.settings.APP_SETTINGS_DATA_STORE
+import com.boredbutter.vpn.platform.IosWireGuardConfigExporter
+import com.boredbutter.vpn.platform.WireGuardConfigExporter
 import com.boredbutter.vpn.platform.appPlatformDefaults
 import com.russhwolf.settings.ExperimentalSettingsApi
 import com.russhwolf.settings.NSUserDefaultsSettings
@@ -22,6 +24,9 @@ actual val platformModule = module {
                 suiteName = APP_SETTINGS_DATA_STORE,
             )
         ).toFlowSettings()
+    }
+    single<WireGuardConfigExporter> {
+        IosWireGuardConfigExporter()
     }
     single {
         HttpClient(Darwin) {

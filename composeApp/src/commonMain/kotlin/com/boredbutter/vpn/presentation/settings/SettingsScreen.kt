@@ -92,18 +92,20 @@ fun SettingsScreen() {
                             singleLine = true,
                         )
                         OutlinedTextField(
-                            value = settings?.clientPublicKey.orEmpty(),
-                            onValueChange = viewModel::updateClientPublicKey,
-                            modifier = Modifier.fillMaxWidth(),
-                            label = { Text("WireGuard public key") },
-                            minLines = 3,
-                        )
-                        OutlinedTextField(
                             value = settings?.preferredRegionId.orEmpty(),
                             onValueChange = viewModel::updatePreferredRegion,
                             modifier = Modifier.fillMaxWidth(),
                             label = { Text("Preferred region") },
                             singleLine = true,
+                        )
+                        Text(
+                            text = "WireGuard public key",
+                            style = MaterialTheme.typography.labelLarge,
+                        )
+                        Text(
+                            text = state.clientPublicKey.ifBlank { "Generating keypair..." },
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                         Text(
                             text = "Platform: ${settings?.platformLabel.orEmpty()}",
@@ -117,6 +119,9 @@ fun SettingsScreen() {
                         )
                         Button(onClick = viewModel::restoreDefaults) {
                             Text("Restore defaults")
+                        }
+                        Button(onClick = viewModel::regenerateKeyPair) {
+                            Text("Regenerate keypair")
                         }
                     }
                 }

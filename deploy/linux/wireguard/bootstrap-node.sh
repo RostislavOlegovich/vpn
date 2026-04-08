@@ -95,6 +95,11 @@ NODE_ID=${NODE_ID}
 WG_INTERFACE=${WG_INTERFACE}
 EOF
 
+# Reuse the generated environment for the immediate sync run below.
+export CONTROL_PLANE_BASE_URL="${CONTROL_PLANE_BASE_URL%/}"
+export NODE_ID
+export WG_INTERFACE
+
 cat > /etc/systemd/system/vpn-sync-peers.service <<EOF
 [Unit]
 Description=Sync WireGuard peers from VPN control plane

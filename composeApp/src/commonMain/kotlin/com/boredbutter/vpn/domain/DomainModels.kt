@@ -7,7 +7,6 @@ data class AppSettings(
     val baseUrl: String,
     val userId: String,
     val deviceName: String,
-    val clientPublicKey: String,
     val preferredRegionId: String,
     val devicePlatform: DevicePlatform,
     val platformLabel: String,
@@ -17,8 +16,6 @@ data class AppSettings(
     fun normalizedUserId(): String = userId.trim()
 
     fun normalizedDeviceName(): String = deviceName.trim()
-
-    fun normalizedPublicKey(): String = clientPublicKey.trim()
 
     fun preferredRegionOrNull(): String? = preferredRegionId.trim().ifBlank { null }
 }
@@ -72,4 +69,5 @@ data class ProvisionedConfig(
     val allowedIps: List<String>,
     val keepaliveSeconds: Int,
     val clientConfigTemplate: String,
+    val clientPublicKey: String,
 )
