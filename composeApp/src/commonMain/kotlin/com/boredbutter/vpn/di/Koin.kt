@@ -7,7 +7,6 @@ import com.boredbutter.vpn.data.DefaultControlPlaneBaseUrlProvider
 import com.boredbutter.vpn.data.KtorControlPlaneRemoteDataSource
 import com.boredbutter.vpn.data.local.settings.AppSettingsLocalDataSource
 import com.boredbutter.vpn.data.local.settings.AppSettingsLocalDataSourceImpl
-import com.boredbutter.vpn.data.local.wireguard.FlowSettingsWireGuardKeyStore
 import com.boredbutter.vpn.data.local.wireguard.WireGuardKeyStore
 import com.boredbutter.vpn.domain.VpnRepository
 import com.boredbutter.vpn.presentation.home.HomeViewModel
@@ -70,12 +69,6 @@ private val commonModule = module {
             platformDefaults = get(),
         )
     }
-    single<WireGuardKeyStore> {
-        FlowSettingsWireGuardKeyStore(
-            flowSettings = get(),
-        )
-    }
-
     factory {
         SplashViewModel(
             settingsLocalDataSource = get(),

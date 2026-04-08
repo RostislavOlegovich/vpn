@@ -1,6 +1,8 @@
 package com.boredbutter.vpn.di
 
 import com.boredbutter.vpn.data.local.settings.APP_SETTINGS_DATA_STORE
+import com.boredbutter.vpn.data.local.wireguard.IosSecureWireGuardKeyStore
+import com.boredbutter.vpn.data.local.wireguard.WireGuardKeyStore
 import com.boredbutter.vpn.platform.IosWireGuardConfigExporter
 import com.boredbutter.vpn.platform.WireGuardConfigExporter
 import com.boredbutter.vpn.platform.appPlatformDefaults
@@ -24,6 +26,11 @@ actual val platformModule = module {
                 suiteName = APP_SETTINGS_DATA_STORE,
             )
         ).toFlowSettings()
+    }
+    single<WireGuardKeyStore> {
+        IosSecureWireGuardKeyStore(
+            flowSettings = get(),
+        )
     }
     single<WireGuardConfigExporter> {
         IosWireGuardConfigExporter()

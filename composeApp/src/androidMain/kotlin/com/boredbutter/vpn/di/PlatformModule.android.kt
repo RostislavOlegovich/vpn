@@ -3,6 +3,8 @@ package com.boredbutter.vpn.di
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.preferencesDataStoreFile
 import com.boredbutter.vpn.data.local.settings.APP_SETTINGS_DATA_STORE
+import com.boredbutter.vpn.data.local.wireguard.AndroidSecureWireGuardKeyStore
+import com.boredbutter.vpn.data.local.wireguard.WireGuardKeyStore
 import com.boredbutter.vpn.platform.AndroidWireGuardConfigExporter
 import com.boredbutter.vpn.platform.WireGuardConfigExporter
 import com.boredbutter.vpn.platform.appPlatformDefaults
@@ -25,6 +27,11 @@ actual val platformModule = module {
             PreferenceDataStoreFactory.create {
                 androidContext().preferencesDataStoreFile(APP_SETTINGS_DATA_STORE)
             }
+        )
+    }
+    single<WireGuardKeyStore> {
+        AndroidSecureWireGuardKeyStore(
+            flowSettings = get(),
         )
     }
     single<WireGuardConfigExporter> {
