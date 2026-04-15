@@ -12,8 +12,16 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
+data class SettingsDraft(
+    val baseUrl: String = "",
+    val userId: String = "",
+    val deviceName: String = "",
+    val preferredRegionId: String = "",
+)
+
 data class SettingsUiState(
     val settings: AppSettings? = null,
+    val draft: SettingsDraft = SettingsDraft(),
     val clientPublicKey: String = "",
     val message: String? = null,
 )
@@ -29,54 +37,41 @@ class SettingsViewModel(
         viewModelScope.launch {
             settingsLocalDataSource.settingsFlow.collectLatest { settings ->
                 _state.update { current ->
-                    current.copy(settings = settings)
+                    current.copy(
+                        settings = settings,
+                        draft = settings.toDraft(),
+                    )
                 }
             }
         }
         loadKeyPair()
     }
 
-    fun updateBaseUrl(value: String) {
+    fun saveChanges(draft: SettingsDraft) {
         viewModelScope.launch {
             settingsLocalDataSource.update { current ->
-                current.copy(baseUrl = value)
+                current.copy(
+                    baseUrl = draft.baseUrl,
+                    userId = draft.userId,
+                    deviceName = draft.deviceName,
+                    preferredRegionId = draft.preferredRegionId,
+                )
+            }
+            _state.update { current ->
+                current.copy(
+                    message = "Settings saved.",
+                )
             }
         }
-        clearMessage()
-    }
-
-    fun updateUserId(value: String) {
-        viewModelScope.launch {
-            settingsLocalDataSource.update { current ->
-                current.copy(userId = value)
-            }
-        }
-        clearMessage()
-    }
-
-    fun updateDeviceName(value: String) {
-        viewModelScope.launch {
-            settingsLocalDataSource.update { current ->
-                current.copy(deviceName = value)
-            }
-        }
-        clearMessage()
-    }
-
-    fun updatePreferredRegion(value: String) {
-        viewModelScope.launch {
-            settingsLocalDataSource.update { current ->
-                current.copy(preferredRegionId = value)
-            }
-        }
-        clearMessage()
     }
 
     fun restoreDefaults() {
         viewModelScope.launch {
             settingsLocalDataSource.resetDefaults()
             _state.update { current ->
-                current.copy(message = "Platform defaults restored.")
+                current.copy(
+                    message = "Platform defaults restored.",
+                )
             }
         }
     }
@@ -107,4 +102,12 @@ class SettingsViewModel(
             if (current.message == null) current else current.copy(message = null)
         }
     }
+
+    private fun AppSettings.toDraft(): SettingsDraft =
+        SettingsDraft(
+            baseUrl = baseUrl,
+            userId = userId,
+            deviceName = deviceName,
+            preferredRegionId = preferredRegionId,
+        )
 }

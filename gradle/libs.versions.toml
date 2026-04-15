@@ -23,6 +23,7 @@ material3 = "1.10.0-alpha05"
 hikari = "6.3.0"
 postgresql = "42.7.7"
 curve25519Kotlin = "0.0.8"
+wireguardAndroidTunnel = "1.0.20260102"
 
 [libraries]
 kotlin-test = { module = "org.jetbrains.kotlin:kotlin-test", version.ref = "kotlin" }
@@ -61,6 +62,7 @@ ktor-serializationKotlinxJsonCommon = { module = "io.ktor:ktor-serialization-kot
 hikariCp = { module = "com.zaxxer:HikariCP", version.ref = "hikari" }
 postgresql = { module = "org.postgresql:postgresql", version.ref = "postgresql" }
 curve25519-kotlin = { module = "io.github.andreypfau:curve25519-kotlin", version.ref = "curve25519Kotlin" }
+wireguard-tunnel-android = { module = "com.wireguard.android:tunnel", version.ref = "wireguardAndroidTunnel" }
 logback = { module = "ch.qos.logback:logback-classic", version.ref = "logback" }
 ktor-serverCore = { module = "io.ktor:ktor-server-core-jvm", version.ref = "ktor" }
 ktor-serverContentNegotiation = { module = "io.ktor:ktor-server-content-negotiation-jvm", version.ref = "ktor" }

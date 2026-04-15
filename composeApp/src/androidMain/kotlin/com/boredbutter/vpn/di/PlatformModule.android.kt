@@ -5,6 +5,9 @@ import androidx.datastore.preferences.preferencesDataStoreFile
 import com.boredbutter.vpn.data.local.settings.APP_SETTINGS_DATA_STORE
 import com.boredbutter.vpn.data.local.wireguard.AndroidSecureWireGuardKeyStore
 import com.boredbutter.vpn.data.local.wireguard.WireGuardKeyStore
+import com.boredbutter.vpn.platform.AndroidVpnPermissionCoordinator
+import com.boredbutter.vpn.platform.AndroidWireGuardTunnelController
+import com.boredbutter.vpn.platform.NativeVpnTunnelController
 import com.boredbutter.vpn.platform.AndroidWireGuardConfigExporter
 import com.boredbutter.vpn.platform.WireGuardConfigExporter
 import com.boredbutter.vpn.platform.appPlatformDefaults
@@ -36,6 +39,15 @@ actual val platformModule = module {
     }
     single<WireGuardConfigExporter> {
         AndroidWireGuardConfigExporter(androidContext())
+    }
+    single {
+        AndroidVpnPermissionCoordinator()
+    }
+    single<NativeVpnTunnelController> {
+        AndroidWireGuardTunnelController(
+            context = androidContext(),
+            permissionCoordinator = get(),
+        )
     }
     single {
         HttpClient(OkHttp) {

@@ -34,6 +34,8 @@ import com.boredbutter.vpn.domain.AppSettings
 import com.boredbutter.vpn.domain.DashboardData
 import com.boredbutter.vpn.domain.ProvisionedConfig
 import com.boredbutter.vpn.domain.VpnDevice
+import com.boredbutter.vpn.platform.NativeVpnTunnelState
+import com.boredbutter.vpn.platform.NativeVpnTunnelStatus
 import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
@@ -92,6 +94,15 @@ fun HomeScreen() {
                     onRefresh = viewModel::refresh,
                     onRegister = viewModel::registerDevice,
                     onProvision = viewModel::provisionConfig,
+                )
+            }
+
+            item {
+                NativeTunnelCard(
+                    status = state.tunnelStatus,
+                    hasProvisionedConfig = state.provisionedConfig != null,
+                    onConnect = viewModel::connectTunnel,
+                    onDisconnect = viewModel::disconnectTunnel,
                 )
             }
 
@@ -397,6 +408,75 @@ private fun ProvisioningCard(
                     Text(
                         text = config.clientConfigTemplate,
                         style = MaterialTheme.typography.bodySmall,
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun NativeTunnelCard(
+    status: NativeVpnTunnelStatus,
+    hasProvisionedConfig: Boolean,
+    onConnect: () -> Unit,
+    onDisconnect: () -> Unit,
+) {
+    val canConnect = hasProvisionedConfig &&
+        !status.isBusy &&
+        status.state != NativeVpnTunnelState.Connected &&
+        status.state != NativeVpnTunnelState.Unsupported
+    val canDisconnect = !status.isBusy &&
+        status.state == NativeVpnTunnelState.Connected
+
+    Card {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Text(
+                text = "Native tunnel",
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.SemiBold,
+            )
+            InfoLine(label = "State", value = status.state.name)
+            Text(
+                text = status.detail,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            if (!hasProvisionedConfig) {
+                Text(
+                    text = "Provision a profile first. Android can then connect directly in-app using that WireGuard config.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Button(
+                    onClick = onConnect,
+                    enabled = canConnect,
+                ) {
+                    Text(
+                        when (status.state) {
+                            NativeVpnTunnelState.RequestingPermission -> "Permission..."
+                            NativeVpnTunnelState.Connecting -> "Connecting..."
+                            else -> "Connect"
+                        }
+                    )
+                }
+                OutlinedButton(
+                    onClick = onDisconnect,
+                    enabled = canDisconnect,
+                ) {
+                    Text(
+                        if (status.state == NativeVpnTunnelState.Disconnecting) {
+                            "Disconnecting..."
+                        } else {
+                            "Disconnect"
+                        }
                     )
                 }
             }

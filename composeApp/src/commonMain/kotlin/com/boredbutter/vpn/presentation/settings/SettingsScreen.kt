@@ -15,18 +15,45 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import org.koin.compose.viewmodel.koinViewModel
+
+private const val CURRENT_VPS_BASE_URL = "http://204.168.239.162:8080"
+private const val CURRENT_VPS_REGION = "helsinki"
 
 @Composable
 fun SettingsScreen() {
     val viewModel = koinViewModel<SettingsViewModel>()
     val state by viewModel.state.collectAsState()
     val settings = state.settings
+    val draft = state.draft
+    var baseUrl by remember { mutableStateOf(draft.baseUrl) }
+    var userId by remember { mutableStateOf(draft.userId) }
+    var deviceName by remember { mutableStateOf(draft.deviceName) }
+    var preferredRegionId by remember { mutableStateOf(draft.preferredRegionId) }
+
+    LaunchedEffect(draft) {
+        baseUrl = draft.baseUrl
+        userId = draft.userId
+        deviceName = draft.deviceName
+        preferredRegionId = draft.preferredRegionId
+    }
+
+    val editedDraft = SettingsDraft(
+        baseUrl = baseUrl,
+        userId = userId,
+        deviceName = deviceName,
+        preferredRegionId = preferredRegionId,
+    )
+    val hasUnsavedChanges = editedDraft != draft
 
     Box(
         modifier = Modifier
@@ -50,7 +77,7 @@ fun SettingsScreen() {
                             fontWeight = FontWeight.SemiBold,
                         )
                         Text(
-                            text = "All client configuration now lives here. Changes are stored locally and reused after relaunch, then picked up by the next refresh, register, or provision action.",
+                            text = "Edit values here first. Nothing is auto-saved while typing. Save changes only when you want Refresh, Register, Provision, or Connect to use the new values.",
                             style = MaterialTheme.typography.bodyMedium,
                         )
                         state.message?.let { message ->
@@ -71,29 +98,29 @@ fun SettingsScreen() {
                         verticalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
                         OutlinedTextField(
-                            value = settings?.baseUrl.orEmpty(),
-                            onValueChange = viewModel::updateBaseUrl,
+                            value = baseUrl,
+                            onValueChange = { baseUrl = it },
                             modifier = Modifier.fillMaxWidth(),
                             label = { Text("Control plane URL") },
                             singleLine = true,
                         )
                         OutlinedTextField(
-                            value = settings?.userId.orEmpty(),
-                            onValueChange = viewModel::updateUserId,
+                            value = userId,
+                            onValueChange = { userId = it },
                             modifier = Modifier.fillMaxWidth(),
                             label = { Text("User id") },
                             singleLine = true,
                         )
                         OutlinedTextField(
-                            value = settings?.deviceName.orEmpty(),
-                            onValueChange = viewModel::updateDeviceName,
+                            value = deviceName,
+                            onValueChange = { deviceName = it },
                             modifier = Modifier.fillMaxWidth(),
                             label = { Text("Device name") },
                             singleLine = true,
                         )
                         OutlinedTextField(
-                            value = settings?.preferredRegionId.orEmpty(),
-                            onValueChange = viewModel::updatePreferredRegion,
+                            value = preferredRegionId,
+                            onValueChange = { preferredRegionId = it },
                             modifier = Modifier.fillMaxWidth(),
                             label = { Text("Preferred region") },
                             singleLine = true,
@@ -117,6 +144,20 @@ fun SettingsScreen() {
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
+                        Button(
+                            onClick = { viewModel.saveChanges(editedDraft) },
+                            enabled = hasUnsavedChanges,
+                        ) {
+                            Text("Save changes")
+                        }
+                        Button(
+                            onClick = {
+                                baseUrl = CURRENT_VPS_BASE_URL
+                                preferredRegionId = CURRENT_VPS_REGION
+                            },
+                        ) {
+                            Text("Fill current VPS")
+                        }
                         Button(onClick = viewModel::restoreDefaults) {
                             Text("Restore defaults")
                         }

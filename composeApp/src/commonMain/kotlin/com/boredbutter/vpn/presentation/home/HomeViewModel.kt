@@ -5,6 +5,8 @@ import androidx.lifecycle.viewModelScope
 import com.boredbutter.vpn.data.local.settings.AppSettingsLocalDataSource
 import com.boredbutter.vpn.domain.AppSettings
 import com.boredbutter.vpn.domain.DashboardData
+import com.boredbutter.vpn.platform.NativeVpnTunnelController
+import com.boredbutter.vpn.platform.NativeVpnTunnelStatus
 import com.boredbutter.vpn.domain.ProvisionedConfig
 import com.boredbutter.vpn.domain.VpnRepository
 import com.boredbutter.vpn.platform.WireGuardConfigExporter
@@ -23,6 +25,7 @@ data class HomeUiState(
     val isRegistering: Boolean = false,
     val isProvisioning: Boolean = false,
     val actionDeviceId: String? = null,
+    val tunnelStatus: NativeVpnTunnelStatus = NativeVpnTunnelStatus(),
     val message: String? = null,
     val errorMessage: String? = null,
 )
@@ -30,6 +33,7 @@ data class HomeUiState(
 class HomeViewModel(
     private val repository: VpnRepository,
     private val settingsLocalDataSource: AppSettingsLocalDataSource,
+    private val nativeVpnTunnelController: NativeVpnTunnelController,
     private val wireGuardConfigExporter: WireGuardConfigExporter,
 ) : ViewModel() {
     private val _state = MutableStateFlow(HomeUiState())
@@ -37,6 +41,8 @@ class HomeViewModel(
 
     init {
         observeSettings()
+        observeTunnelStatus()
+        refreshTunnel()
         refresh()
     }
 
@@ -69,6 +75,51 @@ class HomeViewModel(
                     current.copy(
                         isLoading = false,
                         errorMessage = error.message ?: "Unable to load control plane data.",
+                    )
+                }
+            }
+        }
+    }
+
+    fun connectTunnel() {
+        val config = state.value.provisionedConfig
+        if (config == null) {
+            _state.update { current ->
+                current.copy(
+                    errorMessage = "Provision a WireGuard profile before connecting natively on Android.",
+                    message = null,
+                )
+            }
+            return
+        }
+
+        _state.update { current ->
+            current.copy(errorMessage = null, message = null)
+        }
+        viewModelScope.launch {
+            runCatching {
+                nativeVpnTunnelController.connect(config)
+            }.onFailure { error ->
+                _state.update { current ->
+                    current.copy(
+                        errorMessage = error.message ?: "Unable to start the native VPN tunnel.",
+                    )
+                }
+            }
+        }
+    }
+
+    fun disconnectTunnel() {
+        _state.update { current ->
+            current.copy(errorMessage = null, message = null)
+        }
+        viewModelScope.launch {
+            runCatching {
+                nativeVpnTunnelController.disconnect()
+            }.onFailure { error ->
+                _state.update { current ->
+                    current.copy(
+                        errorMessage = error.message ?: "Unable to stop the native VPN tunnel.",
                     )
                 }
             }
@@ -206,6 +257,22 @@ class HomeViewModel(
                     current.copy(settings = settings)
                 }
             }
+        }
+    }
+
+    private fun observeTunnelStatus() {
+        viewModelScope.launch {
+            nativeVpnTunnelController.status.collectLatest { status ->
+                _state.update { current ->
+                    current.copy(tunnelStatus = status)
+                }
+            }
+        }
+    }
+
+    private fun refreshTunnel() {
+        viewModelScope.launch {
+            nativeVpnTunnelController.refresh()
         }
     }
 }

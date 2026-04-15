@@ -79,6 +79,7 @@ private val commonModule = module {
         HomeViewModel(
             repository = get(),
             settingsLocalDataSource = get(),
+            nativeVpnTunnelController = get(),
             wireGuardConfigExporter = get(),
         )
     }
